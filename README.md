@@ -32,6 +32,45 @@ docker compose up --build
 
 Tests: 62 for the server, 10 for the page.
 
+## Data model
+
+The app keeps a log of each run, each query and each investigation. They share a `dataset_id`.
+
+```mermaid
+erDiagram
+
+  analysis_runs {
+    integer id
+    string dataset_id
+    string filename
+    string title
+    integer row_count
+    integer column_count
+    float quality_score
+    string quality_grade
+  }
+  query_log {
+    integer id
+    string dataset_id
+    text sql
+    integer row_count
+    float elapsed_ms
+    string mode
+    boolean ok
+    datetime created_at
+  }
+  investigations {
+    integer id
+    string dataset_id
+    string goal
+    string risk_level
+    integer finding_count
+    string chain_head
+    string memo_mode
+    datetime created_at
+  }
+```
+
 ## Limits
 
 - The fraud data is from 2013 and its columns are hidden behind codes. Results on another bank's data are unknown.
