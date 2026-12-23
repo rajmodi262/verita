@@ -6,8 +6,6 @@ Upload a table of payments and get a dashboard, a fraud score and a written repo
 
 ![Dashboard that Verita builds from an uploaded file](docs/screenshots/02-studio-dashboard.png)
 
-[Live demo](https://verita-peach.vercel.app)
-
 ## What it does
 
 - **Dashboard.** It studies each column, then draws fitting charts. You can move, resize and query them in SQL.
@@ -18,7 +16,9 @@ Upload a table of payments and get a dashboard, a fraud score and a written repo
 
 ## Result
 
-On payments held back from training: ROC-AUC about 0.99 and PR-AUC about 0.88. Only 0.17% of the payments are fraud, so the second number matters more.
+On payments held back from training: ROC-AUC about 0.99 and PR-AUC about 0.88. Only 0.17% of the payments are fraud, so the second number matters more. At the normal limit it found 54 of 63 frauds with 6 false alarms.
+
+On 130,000 further payments that it had never seen: ROC-AUC 0.978 and PR-AUC 0.847.
 
 ## Run it
 
@@ -30,7 +30,7 @@ cd verita
 docker compose up --build
 ```
 
-Tests: 62 for the server, 10 for the page.
+Tests: 110 for the server, 10 for the page. The real card data is not included; without `data/creditcard.csv` the app trains on invented payments and says so.
 
 ## Data model
 
@@ -74,7 +74,10 @@ erDiagram
 ## Limits
 
 - The fraud data is from 2013 and its columns are hidden behind codes. Results on another bank's data are unknown.
-- The hash chain shows that a record was changed. It does not stop anyone from changing it.
+- The start page still shows design numbers (recall 94.7%, "8-hop network"). They are not measured. Use the numbers above.
+- The hash chain notices a changed finding, but not changed result rows or a changed memo. Anyone who can edit the record can also build a new chain.
+- The investigator runs five fixed checks. It also raises alarms on ordinary data, such as shop sales.
+- The text check looks for words without understanding "not".
 - The language-model summary is optional. Without a key, written rules make the text.
 
 More: [architecture](ARCHITECTURE.md) and [business case](BUSINESS_CASE.md)
